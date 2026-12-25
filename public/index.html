@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ExamWala 16-in-1 Sarkari Arcade</title>
+  <link rel="stylesheet" href="/style.css?v=1" />
+</head>
+<body>
+  <main class="app-wrapper">
+    <!-- 0. 16-GAME HUB LOBBY -->
+    <section id="hubScreen" class="card">
+      <div class="badge">EXAMWALA 16-SUBJECT ARCADE</div>
+      <h1>🎮 Sarkari Exam Arcade</h1>
+      <p class="subtitle">Pick any subject game below! Bilingual (<b>हिंदी + English</b>) AI challenges for SSC, RRB, Banking, MPSC &amp; UPSC.</p>
+
+      <div class="filter-bar" id="catFilters">
+        <button class="chip active" data-cat="all" type="button">All (16)</button>
+        <button class="chip" data-cat="quant" type="button">Math &amp; Logic</button>
+        <button class="chip" data-cat="gs" type="button">GS &amp; GK</button>
+        <button class="chip" data-cat="science" type="button">Science &amp; Tech</button>
+      </div>
+
+      <div class="arcade-grid" id="hubGrid"></div>
+
+      <button id="hubExitBtn" class="btn gray-btn" type="button">🚪 Exit Arcade</button>
+    </section>
+
+    <!-- 1. LIGHTNING TRUE/FALSE ARENA (Used by TF-style subjects) -->
+    <section id="tfScreen" class="hidden">
+      <div class="hud-top">
+        <button class="hud-back back-to-hub" type="button">← Lobby</button>
+        <div class="score-pill">Score: <span id="tfScore">0</span></div>
+        <div class="streak-pill" id="tfStreak">🔥 0 (1x)</div>
+      </div>
+      <div class="timer-track"><div id="tfTimerBar" class="timer-fill"></div></div>
+      <div class="card">
+        <div id="tfSubjectBadge" class="badge">SUBJECT</div>
+        <div id="tfFlashCard" class="flash-card">
+          <div id="tfCounter" class="q-counter">STATEMENT 1 / 20</div>
+          <div id="tfStatement" class="statement-text">🤖 Generating bilingual statements...</div>
+          <div id="tfNote" class="fact-note hidden"></div>
+        </div>
+        <div class="tf-controls">
+          <button id="tfFalseBtn" class="tf-btn false-btn" type="button">❌ FALSE</button>
+          <button id="tfTrueBtn" class="tf-btn true-btn" type="button">✅ TRUE</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. RIVAL TUG-OF-WAR & SPEED MCQ ARENA -->
+    <section id="mcqScreen" class="hidden">
+      <div class="hud-top">
+        <button class="hud-back back-to-hub" type="button">← Lobby</button>
+        <div class="score-pill" id="mcqRound">Q 1 / 15</div>
+        <div class="timer-pill">⏱️ <span id="mcqTimer">15</span>s</div>
+      </div>
+
+      <div class="arena-box" id="ropeArena">
+        <div class="fighters-row">
+          <span style="color:#4ade80;">🧑 YOU (+5 WIN)</span>
+          <span style="color:#f87171;">🤖 TOPPER BOT</span>
+        </div>
+        <div class="rope-track">
+          <div class="center-line"></div>
+          <div id="towKnot" class="rope-knot"></div>
+        </div>
+        <div id="towStatus" class="rope-status">⚖️ Rope Position: Tied (0)</div>
+      </div>
+
+      <button id="doublePullBtn" class="pwr-btn" type="button">⚡ 2x Power Pull (1 Left)</button>
+
+      <div class="card">
+        <div id="mcqSubjectBadge" class="badge">SUBJECT</div>
+        <div id="mcqQBox" class="q-box">🤖 Generating fresh AI questions...</div>
+        <div id="mcqOptions" class="options-list"></div>
+      </div>
+    </section>
+
+    <!-- 3. EXAM WORDLE ARENA (English Vocab) -->
+    <section id="wordleScreen" class="hidden">
+      <div class="hud-top">
+        <button class="hud-back back-to-hub" type="button">← Lobby</button>
+        <div class="score-pill" id="wAttempt">Try 1 / 6</div>
+        <button id="wHintBtn" class="hint-btn" type="button">🎬 +1 Letter</button>
+      </div>
+      <div class="card">
+        <div class="badge">🔤 ENGLISH VOCAB WORDLE</div>
+        <div id="wClueBox" class="clue-box">🤖 AI picking a 5-letter exam vocabulary word...</div>
+        <div id="wToast" class="toast-msg"></div>
+        <div id="wGrid" class="grid"></div>
+        <div id="wKeyboard" class="kb"></div>
+      </div>
+    </section>
+
+    <!-- 4. SHARED RESULT / REVIVE SCREEN -->
+    <section id="endScreen" class="card hidden">
+      <div id="endBadge" class="badge">RESULT</div>
+      <h2 id="endTitle">Well Played!</h2>
+      <p id="endSubtitle" class="subtitle" style="margin-top:6px;">Score: 0</p>
+      <div id="endFactBox" class="fact-box hidden"></div>
+      <button id="reviveAdBtn" class="btn gold-btn" type="button">🎬 Watch Ad to Continue!</button>
+      <button id="shareBtn" class="btn green-btn" type="button">📤 Share Score</button>
+      <button id="replayBtn" class="btn blue-btn" type="button">🔄 Play Again</button>
+      <button id="endLobbyBtn" class="btn gray-btn back-to-hub" type="button">🏠 Back to 16-Game Lobby</button>
+    </section>
+
+    <div id="adsgram-task-container"></div>
+  </main>
+
+  <script src="/app.js?v=1"></script>
+</body>
+</html>
