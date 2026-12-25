@@ -28,14 +28,20 @@ let tg = null;
 let currentGameObj = null;
 let isHandlingBack = false;
 
-function loadSdkScript(url, cb) {
-  const s = document.createElement("script");
-  s.src = url;
-  s.async = false;
-  s.onload = function () { if (typeof cb === "function") cb(true); };
-  s.onerror = function () { if (typeof cb === "function") cb(false); };
-  document.head.appendChild(s);
-}
+function loadSdkScript(ADSGRAM_SDK, function (loaded) {
+  const inTelegram = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData;
+  if (!loaded || !window.Adsgram || !inTelegram) return;
+  const container = document.getElementById("adsgram-task-container");
+  if (container && AD_CONFIG.taskId) {
+    const taskEl = document.createElement("adsgram-task");
+    taskEl.setAttribute("data-block-id", AD_CONFIG.taskId);
+    taskEl.setAttribute("data-debug", "false");
+    taskEl.style.display = "block";
+    taskEl.style.marginTop = "10px";
+    container.appendChild(taskEl);
+  }
+});
+
 
 const TG_SDK = ["https://", "telegram.", "org", "/js/telegram-web-app.js"].join("");
 const ADSGRAM_SDK = ["https://", "sad.", "adsgram.", "ai", "/js/sad.min.js"].join("");
