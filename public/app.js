@@ -5,7 +5,7 @@ const AD_CONFIG = {
   taskId: "task-67601"
 };
 
-const SUBJECT_GAMES = Array(
+const SUBJECT_GAMES = [
   { id: "vocab", cat: "quant", mode: "wordle", icon: "🔤", title: "English Vocab Wordle", sub: "Guess 5-letter SSC/Bank words", tag: "WORDLE" },
   { id: "reasoning", cat: "quant", mode: "mcq", time: 25, icon: "🧠", title: "Reasoning Matrix", sub: "Series, coding & blood relations", tag: "25s BATTLE" },
   { id: "aptitude", cat: "quant", mode: "mcq", time: 30, icon: "➗", title: "Math Aptitude", sub: "Percentage, profit-loss & ratio", tag: "30s BATTLE" },
@@ -22,27 +22,20 @@ const SUBJECT_GAMES = Array(
   { id: "computer", cat: "science", mode: "tf", time: 10, icon: "💻", title: "Computer & IT", sub: "10s True/False shortcuts & cyber", tag: "TRUE/FALSE" },
   { id: "science_tech", cat: "science", mode: "mcq", time: 15, icon: "🚀", title: "ISRO & Defence", sub: "Space missions, DRDO & missiles", tag: "RIVAL DUEL" },
   { id: "maharashtra", cat: "gs", mode: "mcq", time: 15, icon: "🗺️", title: "Maharashtra GK", sub: "MPSC, Talathi & Police Bharti special", tag: "MPSC DUEL" }
-);
+];
 
 let tg = null;
 let currentGameObj = null;
 let isHandlingBack = false;
 
-loadSdkScript(ADSGRAM_SDK, function (loaded) {
-  const inTelegram = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData;
-  if (!loaded || !window.Adsgram || !inTelegram) return;
-  const container = document.getElementById("adsgram-task-container");
-  if (container && AD_CONFIG.taskId) {
-    const taskEl = document.createElement("adsgram-task");
-    taskEl.setAttribute("data-block-id", AD_CONFIG.taskId);
-    taskEl.setAttribute("data-debug", "false");
-    taskEl.style.display = "block";
-    taskEl.style.marginTop = "10px";
-    container.appendChild(taskEl);
-  }
-});
-
-
+function loadSdkScript(url, cb) {
+  const s = document.createElement("script");
+  s.src = url;
+  s.async = false;
+  s.onload = function () { if (typeof cb === "function") cb(true); };
+  s.onerror = function () { if (typeof cb === "function") cb(false); };
+  document.head.appendChild(s);
+}
 
 const TG_SDK = ["https://", "telegram.", "org", "/js/telegram-web-app.js"].join("");
 const ADSGRAM_SDK = ["https://", "sad.", "adsgram.", "ai", "/js/sad.min.js"].join("");
@@ -58,7 +51,8 @@ loadSdkScript(TG_SDK, function () {
 });
 
 loadSdkScript(ADSGRAM_SDK, function (loaded) {
-  if (!loaded || !window.Adsgram) return;
+  const inTelegram = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData;
+  if (!loaded || !window.Adsgram || !inTelegram) return;
   const container = document.getElementById("adsgram-task-container");
   if (container && AD_CONFIG.taskId) {
     const taskEl = document.createElement("adsgram-task");
@@ -79,7 +73,8 @@ function showInterstitialAd(onDone) {
     }
   };
   try {
-    if (window.Adsgram && AD_CONFIG.interstitialId) {
+    const inTelegram = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData;
+    if (inTelegram && window.Adsgram && AD_CONFIG.interstitialId) {
       const ctrl = window.Adsgram.init({ blockId: AD_CONFIG.interstitialId, debug: false });
       ctrl.addEventListener("onBannerNotFound", finish);
       ctrl.addEventListener("onError", finish);
@@ -99,7 +94,8 @@ function showRewardedAd(onDone) {
     }
   };
   try {
-    if (window.Adsgram && Number(AD_CONFIG.rewardId) > 0) {
+    const inTelegram = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData;
+    if (inTelegram && window.Adsgram && Number(AD_CONFIG.rewardId) > 0) {
       const ctrl = window.Adsgram.init({ blockId: AD_CONFIG.rewardId, debug: false });
       ctrl.addEventListener("onBannerNotFound", function () { showInterstitialAd(finish); });
       ctrl.addEventListener("onError", function () { showInterstitialAd(finish); });
@@ -177,7 +173,7 @@ function launchSubjectGame(game) {
 /* =========================================================
    ENGINE 1: 10-SECOND TRUE / FALSE BLITZ
    ========================================================= */
-let tfCards = Array(), tfIdx = 0, tfScore = 0, tfStreak = 0, tfBestStreak = 0;
+let tfCards = [], tfIdx = 0, tfScore = 0, tfStreak = 0, tfBestStreak = 0;
 let tfRevived = false, tfLocked = true, tfTimer = null, tfTimeLeft = 10000;
 const TF_MAX_MS = 10000;
 
@@ -209,7 +205,7 @@ async function loadTFDeck(subjectId) {
     renderTFCard();
   } catch (e) {
     document.getElementById("tfStatement").textContent = "⚠️ Error (" + e.message + "). Tap TRUE/FALSE to retry.";
-    tfCards = Array();
+    tfCards = [];
     tfLocked = false;
   }
 }
@@ -226,14 +222,13 @@ function renderTFCard() {
   card.classList.remove("correct-flash", "wrong-flash");
   card.style.transform = "translateX(0px) rotate(0deg)";
   document.getElementById("tfCounter").textContent = "STATEMENT " + (tfIdx + 1) + " / " + tfCards.length;
-  document.getElementById("tfStatement").textContent = item.s;
-  document.getElementById("tfNote").classList.add("hidden");
-
-  tfLocked = false;
-  tfTimeLeft = TF_MAX_MS;
-  document.getElementById("tfTimerBar").style.width = "100%";
-  tfTimer = setInterval(function () {
-    tfTimeLeft -= 100;
+document.getElementById("tfStatement").textContent = item.s;
+document.getElementById("tfNote").classList.add("hidden");
+tfLocked = false;
+tfTimeLeft = TF_MAX_MS;
+document.getElementById("tfTimerBar").style.width = "100%";
+tfTimer = setInterval(function () {
+tfTimeLeft -= 100;
 document.getElementById("tfTimerBar").style.width = Math.max(0, (tfTimeLeft / TF_MAX_MS) * 100) + "%";
 if (tfTimeLeft <= 0) { clearInterval(tfTimer); answerTF(null); }
 }, 100);
@@ -270,7 +265,7 @@ document.getElementById("tfTrueBtn").addEventListener("click", function () { ans
 /* =========================================================
 ENGINE 2: RIVAL TUG-OF-WAR MCQ BATTLE
 ========================================================= */
-let mcqQs = Array(), mcqIdx = 0, towRope = 0, mcqTime = 15, mcqTimer = null;
+let mcqQs = [], mcqIdx = 0, towRope = 0, mcqTime = 15, mcqTimer = null;
 let towDouble = false, towUsedDouble = false, towRevived = false, mcqLocked = true, mcqCurr = null;
 function updateTowRope() {
 const c = Math.max(-5, Math.min(5, towRope));
@@ -325,7 +320,7 @@ document.getElementById("mcqRound").textContent = "Q " + (mcqIdx + 1) + " / " + 
 document.getElementById("mcqQBox").textContent = mcqCurr.q;
 const box = document.getElementById("mcqOptions");
 box.innerHTML = "";
-const letters = Array("A", "B", "C", "D");
+const letters = ["A", "B", "C", "D"];
 const mapped = mcqCurr.opts.map(function (t, i) { return { text: String(t), ok: i === Number(mcqCurr.ans) }; });
 const shuf = shuffleArray(mapped);
 mcqCurr.correctIdx = shuf.findIndex(function (o) { return o.ok; });
@@ -393,17 +388,17 @@ this.textContent = "⚡ 2x Pull Armed!";
 /* =========================================================
 ENGINE 3: ENGLISH VOCAB WORDLE
 ========================================================= */
-let wWord = "LUCID", wFact = "", wRow = 0, wCol = 0, wBoard = Array(), wEmojis = Array(), wLocked = true, wTries = 0;
-const KB_ROWS = Array(
-Array("Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"),
-Array("A", "S", "D", "F", "G", "H", "J", "K", "L"),
-Array("ENTER", "Z", "X", "C", "V", "B", "N", "M", "DEL")
-);
+let wWord = "LUCID", wFact = "", wRow = 0, wCol = 0, wBoard = [], wEmojis = [], wLocked = true, wTries = 0;
+const KB_ROWS = [
+["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"],
+["A", "S", "D", "F", "G", "H", "J", "K", "L"],
+["ENTER", "Z", "X", "C", "V", "B", "N", "M", "DEL"]
+];
 function buildWordleUI() {
 const g = document.getElementById("wGrid");
-g.innerHTML = ""; wBoard = Array();
+g.innerHTML = ""; wBoard = [];
 for (let r = 0; r < 6; r++) {
-wBoard.push(Array("", "", "", "", ""));
+wBoard.push(["", "", "", "", ""]);
 const rd = document.createElement("div"); rd.className = "grid-row";
 for (let c = 0; c < 5; c++) {
 const t = document.createElement("div"); t.className = "tile"; t.id = "wt-" + r + "-" + c;
@@ -426,7 +421,7 @@ kb.appendChild(rd);
 });
 }
 async function startWordle() {
-wRow = 0; wCol = 0; wEmojis = Array(); wTries = 0; wLocked = true;
+wRow = 0; wCol = 0; wEmojis = []; wTries = 0; wLocked = true;
 buildWordleUI();
 document.getElementById("wAttempt").textContent = "Try 1 / 6";
 document.getElementById("wHintBtn").disabled = false;
@@ -481,8 +476,8 @@ function checkWordleRow() {
 wLocked = true;
 const guess = wBoard[wRow].join("");
 const target = wWord.split("");
-const res = Array("absent", "absent", "absent", "absent", "absent");
-const used = Array(false, false, false, false, false);
+const res = ["absent", "absent", "absent", "absent", "absent"];
+const used = [false, false, false, false, false];
 for (let i = 0; i < 5; i++) { if (guess[i] === target[i]) { res[i] = "correct"; used[i] = true; } }
 for (let i = 0; i < 5; i++) {
 if (res[i] === "correct") continue;
