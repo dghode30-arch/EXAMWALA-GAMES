@@ -1,8 +1,8 @@
 // Paste your AdsGram Block IDs here:
 const AD_CONFIG = {
-  rewardId: "67599",
-  interstitialId: "int-67600",
-  taskId: "task-67601"
+  rewardId: "67840",
+  interstitialId: "int-67841",
+  taskId: "task-67842"
 };
 
 const SUBJECT_GAMES = [
