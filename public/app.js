@@ -28,7 +28,7 @@ let tg = null;
 let currentGameObj = null;
 let isHandlingBack = false;
 
-function loadSdkScript(ADSGRAM_SDK, function (loaded) {
+loadSdkScript(ADSGRAM_SDK, function (loaded) {
   const inTelegram = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData;
   if (!loaded || !window.Adsgram || !inTelegram) return;
   const container = document.getElementById("adsgram-task-container");
@@ -41,6 +41,7 @@ function loadSdkScript(ADSGRAM_SDK, function (loaded) {
     container.appendChild(taskEl);
   }
 });
+
 
 
 const TG_SDK = ["https://", "telegram.", "org", "/js/telegram-web-app.js"].join("");
