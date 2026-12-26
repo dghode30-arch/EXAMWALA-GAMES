@@ -587,3 +587,104 @@ history.pushState({ trap: true }, "", window.location.href);
 window.addEventListener("popstate", handleBackOrExit);
 document.getElementById("hubExitBtn").addEventListener("click", handleBackOrExit);
 document.querySelectorAll(".back-to-hub").forEach(function (b) { b.addEventListener("click", handleBackOrExit); });
+/* === BUILT-IN 16-GAME AUTO-CYCLE DEMO MODE === */
+(function initExamWalaAutoDemo() {
+  window.IS_DEMO_MODE = false;
+  let demoTimer = null;
+  let demoIdx = 0;
+  let gameStartedAt = 0;
+  const SECONDS_PER_GAME = 12;
+
+  // Skip ad popups only while Demo Mode is active
+  const origInterstitial = showInterstitialAd;
+  showInterstitialAd = function (onDone) {
+    if (window.IS_DEMO_MODE) { if (typeof onDone === "function") onDone(); return; }
+    origInterstitial(onDone);
+  };
+
+  // Support ?startapp=<game_id> deep links from Telegram Channel posts
+  setTimeout(function () {
+    const startParam = window.Telegram?.WebApp?.initDataUnsafe?.start_param;
+    if (startParam && !currentGameObj) {
+      const target = SUBJECT_GAMES.find(function (g) { return g.id === startParam; });
+      if (target) launchSubjectGame(target);
+    }
+  }, 600);
+
+  const demoBtn = document.createElement("button");
+  demoBtn.id = "demoToggleBtn";
+  demoBtn.type = "button";
+  demoBtn.textContent = "🤖 Demo: OFF";
+  Object.assign(demoBtn.style, {
+    position: "fixed", top: "10px", right: "10px", zIndex: "99999",
+    padding: "6px 12px", borderRadius: "20px", border: "1px solid #f59e0b",
+    background: "#1e293b", color: "#fbbf24", fontWeight: "700",
+    fontSize: "12px", cursor: "pointer", boxShadow: "0 2px 8px rgba(0,0,0,0.45)"
+  });
+  document.body.appendChild(demoBtn);
+
+  function setBtnUI(text, active) {
+    demoBtn.textContent = text;
+    demoBtn.style.background = active ? "#f59e0b" : "#1e293b";
+    demoBtn.style.color = active ? "#0f172a" : "#fbbf24";
+  }
+
+  demoBtn.addEventListener("click", function () {
+    window.IS_DEMO_MODE = !window.IS_DEMO_MODE;
+    if (window.IS_DEMO_MODE) {
+      demoIdx = 0;
+      startAutoDemoCycle();
+    } else {
+      clearInterval(demoTimer);
+      demoTimer = null;
+      setBtnUI("🤖 Demo: OFF", false);
+    }
+  });
+
+  function startAutoDemoCycle() {
+    clearInterval(demoTimer);
+    setBtnUI("🤖 Demo: ON", true);
+
+    demoTimer = setInterval(function () {
+      if (!window.IS_DEMO_MODE) return;
+
+      const hubVisible = !document.getElementById("hubScreen").classList.contains("hidden");
+      const endVisible = !document.getElementById("endScreen").classList.contains("hidden");
+
+      if (hubVisible) {
+        if (demoIdx >= SUBJECT_GAMES.length) demoIdx = 0;
+        const nextGame = SUBJECT_GAMES[demoIdx];
+        setBtnUI("🤖 Demo " + (demoIdx + 1) + "/" + SUBJECT_GAMES.length, true);
+        gameStartedAt = Date.now();
+        demoIdx++;
+        launchSubjectGame(nextGame);
+        return;
+      }
+
+      if (endVisible || (Date.now() - gameStartedAt) / 1000 >= SECONDS_PER_GAME) {
+        stopAllTimers();
+        currentGameObj = null;
+        showOnlyScreen("hubScreen");
+        if (tg && tg.BackButton) tg.BackButton.hide();
+        return;
+      }
+
+      if (currentGameObj && currentGameObj.mode === "tf" && !tfLocked && tfCards[tfIdx]) {
+        answerTF(Boolean(tfCards[tfIdx].ans));
+        return;
+      }
+
+      if (currentGameObj && currentGameObj.mode === "mcq" && !mcqLocked && mcqCurr) {
+        const correctBtn = document.querySelector('#mcqOptions .opt-btn[data-idx="' + mcqCurr.correctIdx + '"]');
+        if (correctBtn) answerMCQ(correctBtn, mcqCurr.correctIdx);
+        return;
+      }
+
+      if (currentGameObj && currentGameObj.mode === "wordle" && !wLocked && wWord) {
+        while (wCol > 0) inputWordleKey("DEL");
+        for (let i = 0; i < wWord.length; i++) inputWordleKey(wWord[i]);
+        inputWordleKey("ENTER");
+      }
+    }, 1300);
+  }
+})();
